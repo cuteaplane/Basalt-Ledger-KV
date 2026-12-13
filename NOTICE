@@ -1,0 +1,21 @@
+Basalt Ledger KV
+Copyright 2026 Basalt-Ledger-KV contributors
+
+Original code and documentation in this project are licensed under the
+Apache License, Version 2.0. See LICENSE.
+
+This independent experiment builds on ideas from Yuyue Li's Ledger:
+https://github.com/Mr-Skeleton-Max/Ledger
+Ledger upstream revision 075e61d88614f9a1f33b305f5da0c31b6283b2ff
+The 35B benchmark uses a post-prefill policy, distinct from Ledger's
+token-level last-occurrence attention.
+
+The patch contains context and modifications to Basalt by Jesús Gulfo:
+https://github.com/jesdga95/basalt
+Basalt upstream revision c696074aa19b348df8efcdf2ce5da31f3a61293e
+Basalt-derived code retains its MIT license and original copyright notice.
+See LICENSES/Basalt-MIT.txt. The patch adds offline record selection,
+KV and index compaction, replay branches, command-line options and tests.
+
+Model weights and tokenizer assets are separate upstream downloads subject
+to their own terms. This distribution contains no checkpoints or adapters.

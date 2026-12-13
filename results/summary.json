@@ -1,0 +1,2076 @@
+{
+  "names": {
+    "base": "原版",
+    "ordinary": "普通微调",
+    "limited": "限制 KV",
+    "supervised": "限制 KV 加接力监督",
+    "aligned": "按字段微调"
+  },
+  "policies": {
+    "full": "全量",
+    "line2": "整行约一半",
+    "line4": "整行约四分之一",
+    "fields": "标识符和编号",
+    "g3": "编号结尾 12 个位置",
+    "line8": "整行约八分之一",
+    "digits": "覆盖编号的页",
+    "g2": "编号结尾 8 个位置",
+    "g1": "编号最后一页",
+    "relay": "编号后下一页",
+    "last": "末次出现加近窗"
+  },
+  "modes": {
+    "full": {
+      "base": {
+        "hit": 123,
+        "old": 59,
+        "new": 64,
+        "middle": 62,
+        "first": 73,
+        "reverse": 50,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          2
+        ],
+        "kept": 100.0,
+        "mib": [
+          1486,
+          1486,
+          1486,
+          1486
+        ]
+      },
+      "ordinary": {
+        "hit": 125,
+        "old": 61,
+        "new": 64,
+        "middle": 63,
+        "first": 75,
+        "reverse": 50,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 100.0,
+        "mib": [
+          1486,
+          1486,
+          1486,
+          1486
+        ]
+      },
+      "limited": {
+        "hit": 125,
+        "old": 61,
+        "new": 64,
+        "middle": 63,
+        "first": 75,
+        "reverse": 50,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 100.0,
+        "mib": [
+          1486,
+          1486,
+          1486,
+          1486
+        ]
+      },
+      "supervised": {
+        "hit": 125,
+        "old": 61,
+        "new": 64,
+        "middle": 63,
+        "first": 75,
+        "reverse": 50,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 100.0,
+        "mib": [
+          1486,
+          1486,
+          1486,
+          1486
+        ]
+      },
+      "aligned": {
+        "hit": 124,
+        "old": 61,
+        "new": 63,
+        "middle": 62,
+        "first": 75,
+        "reverse": 49,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          1
+        ],
+        "kept": 100.0,
+        "mib": [
+          1486,
+          1486,
+          1486,
+          1486
+        ]
+      }
+    },
+    "line2": {
+      "base": {
+        "hit": 122,
+        "old": 58,
+        "new": 64,
+        "middle": 61,
+        "first": 72,
+        "reverse": 50,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          3
+        ],
+        "kept": 49.92,
+        "mib": [
+          742,
+          742,
+          742,
+          742
+        ]
+      },
+      "ordinary": {
+        "hit": 125,
+        "old": 61,
+        "new": 64,
+        "middle": 63,
+        "first": 75,
+        "reverse": 50,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 49.92,
+        "mib": [
+          742,
+          742,
+          742,
+          742
+        ]
+      },
+      "limited": {
+        "hit": 126,
+        "old": 62,
+        "new": 64,
+        "middle": 64,
+        "first": 76,
+        "reverse": 50,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          1,
+          0
+        ],
+        "kept": 49.92,
+        "mib": [
+          742,
+          742,
+          742,
+          742
+        ]
+      },
+      "supervised": {
+        "hit": 126,
+        "old": 62,
+        "new": 64,
+        "middle": 64,
+        "first": 76,
+        "reverse": 50,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          1,
+          0
+        ],
+        "kept": 49.92,
+        "mib": [
+          742,
+          742,
+          742,
+          742
+        ]
+      },
+      "aligned": {
+        "hit": 125,
+        "old": 62,
+        "new": 63,
+        "middle": 63,
+        "first": 76,
+        "reverse": 49,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          1,
+          1
+        ],
+        "kept": 49.92,
+        "mib": [
+          742,
+          742,
+          742,
+          742
+        ]
+      }
+    },
+    "line4": {
+      "base": {
+        "hit": 64,
+        "old": 30,
+        "new": 34,
+        "middle": 33,
+        "first": 38,
+        "reverse": 26,
+        "missing": [
+          0,
+          62
+        ],
+        "lost": [
+          0,
+          62
+        ],
+        "paired": [
+          0,
+          2
+        ],
+        "kept": 24.91,
+        "mib": [
+          372,
+          372,
+          372,
+          372
+        ]
+      },
+      "ordinary": {
+        "hit": 66,
+        "old": 32,
+        "new": 34,
+        "middle": 34,
+        "first": 40,
+        "reverse": 26,
+        "missing": [
+          0,
+          62
+        ],
+        "lost": [
+          0,
+          62
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 24.91,
+        "mib": [
+          372,
+          372,
+          372,
+          372
+        ]
+      },
+      "limited": {
+        "hit": 66,
+        "old": 32,
+        "new": 34,
+        "middle": 34,
+        "first": 40,
+        "reverse": 26,
+        "missing": [
+          0,
+          62
+        ],
+        "lost": [
+          0,
+          62
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 24.91,
+        "mib": [
+          372,
+          372,
+          372,
+          372
+        ]
+      },
+      "supervised": {
+        "hit": 66,
+        "old": 32,
+        "new": 34,
+        "middle": 34,
+        "first": 40,
+        "reverse": 26,
+        "missing": [
+          0,
+          62
+        ],
+        "lost": [
+          0,
+          62
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 24.91,
+        "mib": [
+          372,
+          372,
+          372,
+          372
+        ]
+      },
+      "aligned": {
+        "hit": 66,
+        "old": 32,
+        "new": 34,
+        "middle": 34,
+        "first": 40,
+        "reverse": 26,
+        "missing": [
+          0,
+          62
+        ],
+        "lost": [
+          0,
+          62
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 24.91,
+        "mib": [
+          372,
+          372,
+          372,
+          372
+        ]
+      }
+    },
+    "fields": {
+      "base": {
+        "hit": 112,
+        "old": 54,
+        "new": 58,
+        "middle": 55,
+        "first": 74,
+        "reverse": 38,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          4
+        ],
+        "kept": 19.88,
+        "mib": [
+          320,
+          326,
+          320,
+          320
+        ]
+      },
+      "ordinary": {
+        "hit": 116,
+        "old": 57,
+        "new": 59,
+        "middle": 57,
+        "first": 77,
+        "reverse": 39,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 19.88,
+        "mib": [
+          320,
+          326,
+          320,
+          320
+        ]
+      },
+      "limited": {
+        "hit": 113,
+        "old": 56,
+        "new": 57,
+        "middle": 54,
+        "first": 77,
+        "reverse": 36,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          3
+        ],
+        "kept": 19.88,
+        "mib": [
+          320,
+          326,
+          320,
+          320
+        ]
+      },
+      "supervised": {
+        "hit": 114,
+        "old": 56,
+        "new": 58,
+        "middle": 55,
+        "first": 77,
+        "reverse": 37,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          2
+        ],
+        "kept": 19.88,
+        "mib": [
+          320,
+          326,
+          320,
+          320
+        ]
+      },
+      "aligned": {
+        "hit": 114,
+        "old": 56,
+        "new": 58,
+        "middle": 55,
+        "first": 77,
+        "reverse": 37,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          2
+        ],
+        "kept": 19.88,
+        "mib": [
+          320,
+          326,
+          320,
+          320
+        ]
+      }
+    },
+    "g3": {
+      "base": {
+        "hit": 16,
+        "old": 8,
+        "new": 8,
+        "middle": 8,
+        "first": 16,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          4
+        ],
+        "kept": 13.01,
+        "mib": [
+          228,
+          228,
+          228,
+          228
+        ]
+      },
+      "ordinary": {
+        "hit": 20,
+        "old": 11,
+        "new": 9,
+        "middle": 10,
+        "first": 20,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 13.01,
+        "mib": [
+          228,
+          228,
+          228,
+          228
+        ]
+      },
+      "limited": {
+        "hit": 26,
+        "old": 13,
+        "new": 13,
+        "middle": 11,
+        "first": 26,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          6,
+          0
+        ],
+        "kept": 13.01,
+        "mib": [
+          228,
+          228,
+          228,
+          228
+        ]
+      },
+      "supervised": {
+        "hit": 23,
+        "old": 14,
+        "new": 9,
+        "middle": 11,
+        "first": 23,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          3,
+          0
+        ],
+        "kept": 13.01,
+        "mib": [
+          228,
+          228,
+          228,
+          228
+        ]
+      },
+      "aligned": {
+        "hit": 27,
+        "old": 15,
+        "new": 12,
+        "middle": 12,
+        "first": 27,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          7,
+          0
+        ],
+        "kept": 13.01,
+        "mib": [
+          228,
+          228,
+          228,
+          228
+        ]
+      }
+    },
+    "line8": {
+      "base": {
+        "hit": 47,
+        "old": 28,
+        "new": 19,
+        "middle": 26,
+        "first": 29,
+        "reverse": 18,
+        "missing": [
+          0,
+          80
+        ],
+        "lost": [
+          0,
+          80
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 12.42,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      "ordinary": {
+        "hit": 47,
+        "old": 28,
+        "new": 19,
+        "middle": 26,
+        "first": 29,
+        "reverse": 18,
+        "missing": [
+          0,
+          80
+        ],
+        "lost": [
+          0,
+          80
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 12.42,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      "limited": {
+        "hit": 47,
+        "old": 28,
+        "new": 19,
+        "middle": 26,
+        "first": 29,
+        "reverse": 18,
+        "missing": [
+          0,
+          80
+        ],
+        "lost": [
+          0,
+          80
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 12.42,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      "supervised": {
+        "hit": 47,
+        "old": 28,
+        "new": 19,
+        "middle": 26,
+        "first": 29,
+        "reverse": 18,
+        "missing": [
+          0,
+          80
+        ],
+        "lost": [
+          0,
+          80
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 12.42,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      "aligned": {
+        "hit": 47,
+        "old": 28,
+        "new": 19,
+        "middle": 26,
+        "first": 29,
+        "reverse": 18,
+        "missing": [
+          0,
+          80
+        ],
+        "lost": [
+          0,
+          80
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 12.42,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      }
+    },
+    "digits": {
+      "base": {
+        "hit": 2,
+        "old": 2,
+        "new": 0,
+        "middle": 0,
+        "first": 2,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          1
+        ],
+        "kept": 10.87,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      "ordinary": {
+        "hit": 3,
+        "old": 3,
+        "new": 0,
+        "middle": 1,
+        "first": 3,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 10.87,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      "limited": {
+        "hit": 5,
+        "old": 4,
+        "new": 1,
+        "middle": 1,
+        "first": 5,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          2,
+          0
+        ],
+        "kept": 10.87,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      "supervised": {
+        "hit": 4,
+        "old": 3,
+        "new": 1,
+        "middle": 1,
+        "first": 4,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          1,
+          0
+        ],
+        "kept": 10.87,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      "aligned": {
+        "hit": 5,
+        "old": 4,
+        "new": 1,
+        "middle": 2,
+        "first": 5,
+        "reverse": 0,
+        "missing": [
+          0,
+          0
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          2,
+          0
+        ],
+        "kept": 10.87,
+        "mib": [
+          188,
+          188,
+          188,
+          188
+        ]
+      }
+    },
+    "g2": {
+      "base": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          59
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 8.69,
+        "mib": [
+          140,
+          140,
+          140,
+          140
+        ]
+      },
+      "ordinary": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          59
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 8.69,
+        "mib": [
+          140,
+          140,
+          140,
+          140
+        ]
+      },
+      "limited": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          59
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 8.69,
+        "mib": [
+          140,
+          140,
+          140,
+          140
+        ]
+      },
+      "supervised": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          59
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 8.69,
+        "mib": [
+          140,
+          140,
+          140,
+          140
+        ]
+      },
+      "aligned": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          59
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 8.69,
+        "mib": [
+          140,
+          140,
+          140,
+          140
+        ]
+      }
+    },
+    "g1": {
+      "base": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      },
+      "ordinary": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      },
+      "limited": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      },
+      "supervised": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      },
+      "aligned": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          0
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      }
+    },
+    "relay": {
+      "base": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          128
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      },
+      "ordinary": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          128
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      },
+      "limited": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          128
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      },
+      "supervised": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          128
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      },
+      "aligned": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          128
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 4.38,
+        "mib": [
+          94,
+          94,
+          94,
+          94
+        ]
+      }
+    },
+    "last": {
+      "base": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          126
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 0.92,
+        "mib": [
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "ordinary": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          126
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 0.92,
+        "mib": [
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "limited": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          126
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 0.92,
+        "mib": [
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "supervised": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          126
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 0.92,
+        "mib": [
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "aligned": {
+        "hit": 0,
+        "old": 0,
+        "new": 0,
+        "middle": 0,
+        "first": 0,
+        "reverse": 0,
+        "missing": [
+          0,
+          128
+        ],
+        "lost": [
+          0,
+          126
+        ],
+        "paired": [
+          0,
+          0
+        ],
+        "kept": 0.92,
+        "mib": [
+          48,
+          48,
+          48,
+          48
+        ]
+      }
+    }
+  },
+  "agents": {
+    "base_full": {
+      "paired": [
+        0,
+        0
+      ],
+      "passed": 30,
+      "found": 30,
+      "jobs": 46,
+      "field_pairs": 48,
+      "single": 15,
+      "pair": 15,
+      "mib": [
+        1510,
+        1510
+      ],
+      "kept": [
+        131459,
+        131459
+      ],
+      "errors": {
+        "lookup": 2
+      }
+    },
+    "ordinary_full": {
+      "paired": [
+        0,
+        0
+      ],
+      "passed": 30,
+      "found": 30,
+      "jobs": 46,
+      "field_pairs": 48,
+      "single": 15,
+      "pair": 15,
+      "mib": [
+        1510,
+        1510
+      ],
+      "kept": [
+        131459,
+        131459
+      ],
+      "errors": {
+        "lookup": 1,
+        "truncated": 1
+      }
+    },
+    "limited_full": {
+      "paired": [
+        0,
+        0
+      ],
+      "passed": 30,
+      "found": 30,
+      "jobs": 46,
+      "field_pairs": 48,
+      "single": 15,
+      "pair": 15,
+      "mib": [
+        1510,
+        1510
+      ],
+      "kept": [
+        131459,
+        131459
+      ],
+      "errors": {
+        "lookup": 1,
+        "step_limit": 1
+      }
+    },
+    "supervised_full": {
+      "paired": [
+        0,
+        0
+      ],
+      "passed": 20,
+      "found": 20,
+      "jobs": 27,
+      "field_pairs": 48,
+      "single": 14,
+      "pair": 6,
+      "mib": [
+        1510,
+        1510
+      ],
+      "kept": [
+        131459,
+        131459
+      ],
+      "errors": {
+        "lookup": 12
+      }
+    },
+    "aligned_full": {
+      "paired": [
+        0,
+        0
+      ],
+      "passed": 30,
+      "found": 30,
+      "jobs": 46,
+      "field_pairs": 48,
+      "single": 15,
+      "pair": 15,
+      "mib": [
+        1510,
+        1510
+      ],
+      "kept": [
+        131459,
+        131459
+      ],
+      "errors": {
+        "lookup": 2
+      }
+    },
+    "base_line2": {
+      "paired": [
+        0,
+        0
+      ],
+      "passed": 30,
+      "found": 30,
+      "jobs": 46,
+      "field_pairs": 48,
+      "single": 15,
+      "pair": 15,
+      "mib": [
+        788,
+        788
+      ],
+      "kept": [
+        65475,
+        65431
+      ],
+      "errors": {
+        "lookup": 2
+      }
+    },
+    "base_joined": {
+      "paired": [
+        0,
+        1
+      ],
+      "passed": 29,
+      "found": 29,
+      "jobs": 45,
+      "field_pairs": 48,
+      "single": 14,
+      "pair": 15,
+      "mib": [
+        506,
+        506
+      ],
+      "kept": [
+        38995,
+        39003
+      ],
+      "errors": {
+        "lookup": 3
+      }
+    },
+    "base_fields": {
+      "paired": [
+        0,
+        8
+      ],
+      "passed": 22,
+      "found": 22,
+      "jobs": 38,
+      "field_pairs": 48,
+      "single": 11,
+      "pair": 11,
+      "mib": [
+        326,
+        326
+      ],
+      "kept": [
+        26311,
+        26339
+      ],
+      "errors": {
+        "lookup": 8,
+        "step_limit": 1,
+        "truncated": 1
+      }
+    },
+    "ordinary_fields": {
+      "paired": [
+        0,
+        8
+      ],
+      "passed": 22,
+      "found": 22,
+      "jobs": 37,
+      "field_pairs": 48,
+      "single": 11,
+      "pair": 11,
+      "mib": [
+        326,
+        326
+      ],
+      "kept": [
+        26311,
+        26339
+      ],
+      "errors": {
+        "lookup": 8,
+        "truncated": 2
+      }
+    },
+    "limited_fields": {
+      "paired": [
+        0,
+        8
+      ],
+      "passed": 22,
+      "found": 22,
+      "jobs": 38,
+      "field_pairs": 48,
+      "single": 11,
+      "pair": 11,
+      "mib": [
+        326,
+        326
+      ],
+      "kept": [
+        26311,
+        26339
+      ],
+      "errors": {
+        "step_limit": 5,
+        "lookup": 5
+      }
+    },
+    "supervised_fields": {
+      "paired": [
+        4,
+        9
+      ],
+      "passed": 15,
+      "found": 19,
+      "jobs": 31,
+      "field_pairs": 48,
+      "single": 7,
+      "pair": 8,
+      "mib": [
+        326,
+        326
+      ],
+      "kept": [
+        26311,
+        26339
+      ],
+      "errors": {
+        "step_limit": 5,
+        "lookup": 8,
+        "state": 3,
+        "receipt": 1
+      }
+    },
+    "aligned_fields": {
+      "paired": [
+        1,
+        7
+      ],
+      "passed": 24,
+      "found": 24,
+      "jobs": 40,
+      "field_pairs": 48,
+      "single": 13,
+      "pair": 11,
+      "mib": [
+        326,
+        326
+      ],
+      "kept": [
+        26311,
+        26339
+      ],
+      "errors": {
+        "lookup": 8
+      },
+      "vs_ordinary": [
+        2,
+        0
+      ]
+    },
+    "fresh_base_full": {
+      "paired": [
+        0,
+        0
+      ],
+      "passed": 26,
+      "found": 27,
+      "jobs": 42,
+      "field_pairs": 48,
+      "single": 15,
+      "pair": 11,
+      "mib": [
+        1510,
+        1510
+      ],
+      "kept": [
+        131459,
+        131459
+      ],
+      "errors": {
+        "lookup": 4,
+        "state": 1,
+        "invalid function markup": 1
+      }
+    },
+    "fresh_base_joined": {
+      "paired": [
+        4,
+        1
+      ],
+      "passed": 29,
+      "found": 30,
+      "jobs": 46,
+      "field_pairs": 48,
+      "single": 16,
+      "pair": 13,
+      "mib": [
+        506,
+        506
+      ],
+      "kept": [
+        39107,
+        39027
+      ],
+      "errors": {
+        "state": 1,
+        "step_limit": 1,
+        "truncated": 1
+      }
+    },
+    "fresh_base_fields": {
+      "paired": [
+        2,
+        8
+      ],
+      "passed": 20,
+      "found": 21,
+      "jobs": 37,
+      "field_pairs": 48,
+      "single": 11,
+      "pair": 9,
+      "mib": [
+        326,
+        326
+      ],
+      "kept": [
+        26379,
+        26415
+      ],
+      "errors": {
+        "truncated": 1,
+        "lookup": 9,
+        "step_limit": 2
+      }
+    },
+    "fresh_ordinary_fields": {
+      "paired": [
+        2,
+        7
+      ],
+      "passed": 21,
+      "found": 21,
+      "jobs": 37,
+      "field_pairs": 48,
+      "single": 11,
+      "pair": 10,
+      "mib": [
+        326,
+        326
+      ],
+      "kept": [
+        26379,
+        26415
+      ],
+      "errors": {
+        "step_limit": 3,
+        "lookup": 8
+      }
+    },
+    "fresh_aligned_fields": {
+      "paired": [
+        2,
+        7
+      ],
+      "passed": 21,
+      "found": 22,
+      "jobs": 38,
+      "field_pairs": 48,
+      "single": 12,
+      "pair": 9,
+      "mib": [
+        326,
+        326
+      ],
+      "kept": [
+        26379,
+        26415
+      ],
+      "errors": {
+        "state": 1,
+        "step_limit": 2,
+        "lookup": 8
+      },
+      "vs_ordinary": [
+        1,
+        1
+      ]
+    }
+  },
+  "small": {
+    "physical_128k": [
+      {
+        "hits": 2,
+        "queries": 32,
+        "em": 0,
+        "total": 8,
+        "mean_live": 37.0,
+        "decoder_kv_bytes": 5275648
+      },
+      {
+        "hits": 17,
+        "queries": 32,
+        "em": 1,
+        "total": 8,
+        "mean_live": 37.0,
+        "decoder_kv_bytes": 5275648
+      },
+      {
+        "hits": 2,
+        "queries": 32,
+        "em": 0,
+        "total": 8,
+        "mean_live": 41.0,
+        "decoder_kv_bytes": 5734400
+      }
+    ],
+    "yarn_128k": [
+      {
+        "hits": 5,
+        "queries": 32,
+        "em": 0,
+        "total": 8,
+        "mean_live": 37.0,
+        "decoder_kv_bytes": 5275648
+      },
+      {
+        "hits": 29,
+        "queries": 32,
+        "em": 5,
+        "total": 8,
+        "mean_live": 37.0,
+        "decoder_kv_bytes": 5275648
+      },
+      {
+        "hits": 2,
+        "queries": 32,
+        "em": 0,
+        "total": 8,
+        "mean_live": 41.0,
+        "decoder_kv_bytes": 5734400
+      }
+    ]
+  },
+  "training": [
+    {
+      "arm": "ordinary",
+      "base_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "sample_hash": "0eac33c51488b88008e79ae9550647d56ff51c07f82841eda5c87ada83d0e15c",
+      "seed": 953412,
+      "parameters": 4374528,
+      "examples": 256,
+      "steps": 128,
+      "effective_batch": 2,
+      "avg_tokens": 920.2890625,
+      "mask_schedule": [
+        "full"
+      ]
+    },
+    {
+      "arm": "limited",
+      "base_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "sample_hash": "0eac33c51488b88008e79ae9550647d56ff51c07f82841eda5c87ada83d0e15c",
+      "seed": 953412,
+      "parameters": 4374528,
+      "examples": 256,
+      "steps": 128,
+      "effective_batch": 2,
+      "avg_tokens": 920.2890625,
+      "mask_schedule": [
+        "2",
+        "1",
+        "2",
+        "2",
+        "relay",
+        "2",
+        "3",
+        "2"
+      ]
+    },
+    {
+      "arm": "supervised",
+      "base_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "sample_hash": "0eac33c51488b88008e79ae9550647d56ff51c07f82841eda5c87ada83d0e15c",
+      "seed": 953412,
+      "parameters": 4374528,
+      "examples": 256,
+      "steps": 128,
+      "effective_batch": 2,
+      "avg_tokens": 920.2890625,
+      "mask_schedule": [
+        "2",
+        "1",
+        "2",
+        "2",
+        "relay",
+        "2",
+        "3",
+        "2"
+      ]
+    },
+    {
+      "arm": "aligned",
+      "base_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "sample_hash": "0eac33c51488b88008e79ae9550647d56ff51c07f82841eda5c87ada83d0e15c",
+      "seed": 953412,
+      "parameters": 4374528,
+      "examples": 256,
+      "steps": 128,
+      "effective_batch": 2,
+      "avg_tokens": 920.2890625,
+      "mask_schedule": [
+        "fields"
+      ]
+    }
+  ]
+}

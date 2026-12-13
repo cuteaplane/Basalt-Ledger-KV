@@ -1,0 +1,854 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 823e0613272182a50f6f8d5200964e7fdc770c18..39bb1ae1543874216b48565abadaf597aa065acd 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -209,6 +209,7 @@ add_library(model_qwen4exp STATIC src/models/qwen4exp/adapter.cpp src/models/qwe
+   src/models/qwen4exp/serve/verify.cpp
+   src/models/qwen4exp/measure/gpu_modes.cpp
+   src/models/qwen4exp/measure/dump_set.cpp
++  src/models/qwen4exp/measure/record_replay.cpp
+   src/models/qwen4exp/cli/options.cpp
+   src/models/qwen4exp/cli/control_vectors.cpp
+   src/models/qwen4exp/cli/report.cpp
+@@ -1172,6 +1173,10 @@ if(BUILD_TESTING)
+   target_link_libraries(kv_arena_test PRIVATE model_qwen4exp_engine)
+   basalt_gpu_test(NAME kv_arena_test COMMAND kv_arena_test)
+   set_tests_properties(kv_arena_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60)
++  add_executable(record_kv_test tests/core/record_kv_test.cpp)
++  target_link_libraries(record_kv_test PRIVATE model_qwen4exp_engine)
++  basalt_gpu_test(NAME record_kv_test COMMAND record_kv_test)
++  set_tests_properties(record_kv_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60)
+   endif()
+ endif()
+ 
+diff --git a/docs/models/qwen4-record-replay.md b/docs/models/qwen4-record-replay.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce2a596b10bdfa3ac90c2a098c07f98a91459e95
+--- /dev/null
++++ b/docs/models/qwen4-record-replay.md
+@@ -0,0 +1,57 @@
++# Qwen4 INT8 record replay
++
++This opt-in offline measurement runs one pretokenized text prefix through the Qwen4 engine on a single GPU.
++It uses the normal prefill, greedy single-token verifier and conversation checkpoints. Each suffix starts at
++the same prefix. The default serving loop and the pack format are unchanged.
++
++```sh
++bin/basalt --model MODEL.basalt --tokens-file PREFIX.ids --record-replay PREFIX.replay \
++  --gpu 0 --kv int8 --spec 0 --greedy --max-new 24 --max-context 131200 --prefill 8192 \
++  --ple-io ram --adapt-swaps 0 --reproducible --eos-ids 248046,248044
++```
++
++The IDs file contains exactly the shared prefix, including the system message. The replay is whitespace-separated.
++Generate the keep list from that prefix before looking at the suffixes.
++
++1. Write `Q4REC1 N mode G Q R W T` with the prefix length N, mode (0 full, 1 retained, 2 both), G retained
++   complete groups, Q questions, R timing repeats, W warmup tokens and T timed tokens.
++2. Write G increasing zero-based indices of complete four-token groups. The incomplete tail is always retained.
++3. Write W+T fixed continuation IDs. With R zero the engine skips measurement.
++4. For each question write its suffix length followed by that many token IDs.
++
++The longest suffix plus the generation budget must fit the logical context after N. Timing uses the first suffix.
++Each repeat restores the checkpoint, consumes that suffix, warms the verifier, then runs T forced forwards including
++commit. The separate answer pass uses greedy outputs. Lines tagged `record_kv`, `record_ms` and `record_answer`
++report cache counts, milliseconds per measured token and the question index, latency to first token, subsequent
++generation time and output IDs.
++
++Full and retained branches share one prefill. After the full branch the engine restores the recurrent and partial
++index state and moves the selected KV pages, scales and index rows down in chunks. The physical cell count
++changes while the rotary offset preserves absolute positions. Only trailing KV group mappings are returned.
++The independent RoPE mapping remains backed. Payload counts exclude shared tables, graph buffers and scratch.
++Mapped bytes include alignment and generation headroom. A flat allocation can shrink the active payload but
++cannot return mappings.
++
++Run `ctest --test-dir build13 -R '^(kv_arena_test|record_kv_test)$' --output-on-failure` after building both
++test targets. The record test compares every moved page and index row against the host reference, exercises tail
++lengths zero to three and checks release and remapping.
++
++## Interactive suffixes
++
++Add `--record-stdin` with mode 0 or 1 and a single placeholder suffix. Set Q=1, R=W=0, T=1. Supply the IDs
++`1` for the unused continuation, then `1 1` for the placeholder. Reserve is `--max-context` minus prefix length.
++After `record_kv` each stdin line has the suffix length and exactly that many IDs. Submit the entire current branch
++including tool replies. Flush after writing and read one `record_answer` before writing another. Send a single
++`0` to finish. The length plus `--max-new` must fit in the reserve. A malformed request ends the process.
++
++Previously committed tokens are reused if and only if they are an exact prefix of this request. The last generated
++token has not been committed. A different branch restores the original checkpoint. `--record-trace` prints
++`exam_branch i reused n total m` on stdout to audit this behavior.
++
++## Multiple independent retained masks
++
++For a static replay in mode 2, add one `--record-extra FILE` per additional mask. Each extra file uses mode 1 or
++2 and matches the primary file's prefix length, questions and timing stream. The engine emits `multi_snapshot_bytes`
++and `multi_replay 0`, performs the full and first retained runs, then emits `multi_replay k` for each additional
++retained run in argument order. It restores the original device snapshot before every retained run. Account for
++this snapshot separately when measuring the peak. Interactive and multiple-mask modes are mutually exclusive.
+diff --git a/include/basalt/models/qwen4exp/options.hpp b/include/basalt/models/qwen4exp/options.hpp
+index 24d298676bd2b6e9351587fe221ca3b504a476a8..f6ca35753063c9b62f327087072292b226666475 100644
+--- a/include/basalt/models/qwen4exp/options.hpp
++++ b/include/basalt/models/qwen4exp/options.hpp
+@@ -25,6 +25,10 @@ struct Options : CommonOptions {
+     int ple_inflight = 256;   // the prompt path reads a chunk's rows at once, so the SSD stays busy
+     double ple_delay_us = 0;           ///< fault injection: every row read completes no earlier than this
+     std::string dump_residual;
++    std::vector<std::string> record_extra;
++    bool record_stdin = false;
++    bool record_trace = false;
++    std::string record_replay;  ///< Offline suffixes and retained QSA groups for a shared text prefix.
+     /// The head input, `bb.mixed`.  It exists so the head can be SPLIT: steps 1-4 (the per-stream norm, the two
+     /// bf16 projections and the stream mean) recompute cheaply in Python, and only the large GEMV does not.
+     std::string dump_mixed;
+diff --git a/src/models/qwen4exp/cli/options.cpp b/src/models/qwen4exp/cli/options.cpp
+index 2deec90dfe211bda6c05999ca30564954c14f6a6..74b0c1c4aafd13f73b69b08a1eb2fbfa56605935 100644
+--- a/src/models/qwen4exp/cli/options.cpp
++++ b/src/models/qwen4exp/cli/options.cpp
+@@ -90,6 +90,18 @@ std::optional<int> prepare_input_options(Options& o) {
+ }
+ 
+ std::optional<int> validate_generation_options(const Options& o, bool multi_gpu) {
++    if ((o.record_replay.empty() && (o.record_stdin || !o.record_extra.empty())) ||
++        (o.record_trace && !o.record_stdin) || (o.record_stdin && !o.record_extra.empty())) {
++        basalt::log::error("basalt generate", "use --record-replay with either --record-stdin [--record-trace] or --record-extra PATH");
++        return 2;
++    }
++    if (!o.record_replay.empty() &&
++        (o.serve || multi_gpu || o.peer_device >= 1 || o.batch > 0 || o.kv != "int8" || o.kv_resident ||
++         o.vram_elastic || !o.spec_given || o.spec > 1 || !o.greedy || o.prefill_until || o.prefill_chunk <= 0 ||
++         o.tokens.size() < 2)) {
++        basalt::log::error("basalt generate", "--record-replay needs a single GPU, --kv int8 --spec 0 --greedy, batched prefill and a text prefix");
++        return 2;
++    }
+     // positions, cells and pooled-block indices are cast to int32 on the device path.
+     if (o.max_context > 2147483647LL - 8) {
+         basalt::log::error("basalt generate", "--max-context must be below 2^31");
+@@ -147,7 +159,7 @@ std::optional<int> validate_kv_streaming(const Options& o) {
+ bool normalize_speculation_options(Options& o) {
+     // --serve with --spec 0 or 1: no speculation.  The drafter is not loaded, prompt lookup is off, and every step
+     // is a one-token window through the verify path.
+-    const bool no_spec = o.serve && o.spec < 2;
++    const bool no_spec = (o.serve || !o.record_replay.empty()) && o.spec < 2;
+     if (no_spec) {
+         o.spec = 1;   // one-token windows; the verifier is still sized for 2 or more tokens
+         o.suffix_draft = 0;
+diff --git a/src/models/qwen4exp/flags.cpp b/src/models/qwen4exp/flags.cpp
+index 37f97e1de1772b3eeed33282aebdc5c215167036..fd863258b02dc2c85b5e02dc0db3b5e29841ce7b 100644
+--- a/src/models/qwen4exp/flags.cpp
++++ b/src/models/qwen4exp/flags.cpp
+@@ -26,6 +26,10 @@ bool parse_flag(const std::string& a, model::FlagArgs& args, Options& o, int& co
+     else if (model::parse_route_flag(a, args, o.route, code)) {}
+     else if (a == "--prompt-cache-every") o.prompt_cache_every = std::max(0LL, std::atoll(args.next("--prompt-cache-every")));
+     else if (a == "--dump-residual") o.dump_residual = args.next("--dump-residual");
++    else if (a == "--record-replay") o.record_replay = args.next("--record-replay");
++    else if (a == "--record-extra") o.record_extra.emplace_back(args.next("--record-extra"));
++    else if (a == "--record-stdin") o.record_stdin = true;
++    else if (a == "--record-trace") o.record_trace = true;
+     else if (a == "--dump-mixed") o.dump_mixed = args.next("--dump-mixed");
+     else if (a == "--dump-routing") o.dump_routing = args.next("--dump-routing");
+     else if (a == "--ple-io") o.ple_io = args.next("--ple-io");
+diff --git a/src/models/qwen4exp/load/decode.cpp b/src/models/qwen4exp/load/decode.cpp
+index 2dc7443f85923089057d01507799dfb7a96978f7..685822b9096b4d6b4b42dd8bfe9e282232742121 100644
+--- a/src/models/qwen4exp/load/decode.cpp
++++ b/src/models/qwen4exp/load/decode.cpp
+@@ -1,5 +1,6 @@
+ #include "basalt/models/qwen4exp/shared_names.hpp"
+ #include "context.hpp"
++#include "../measure/record_replay.hpp"
+ 
+ namespace basalt::models::qwen4exp::generate {
+ 
+@@ -75,7 +76,8 @@ int decode(Context& context) {
+         ver.set_cpu_warm(drive.d.pool, drive.d.src);
+         ver.set_route_tail_skip(o.route.tail_skip);
+         ver.set_route_prior(o.route.prior);
+-        if (!ver.init(wt, g, ss, vh, native_head.loaded() ? &native_head : nullptr, o.spec, err)) {
++        const int width = o.record_replay.empty() ? o.spec : 2;
++        if (!ver.init(wt, g, ss, vh, native_head.loaded() ? &native_head : nullptr, width, err)) {
+             return fatal_start_error(err);
+         }
+         const bool use_mtp = !o.mtp.empty();
+@@ -88,6 +90,10 @@ int decode(Context& context) {
+         drive.d.pcie_num = (int) (o.pcie_frac * 256.0 + 0.5);
+         if (drive.d.pcie_num < 0) drive.d.pcie_num = 0;
+         if (drive.d.pcie_num > 256) drive.d.pcie_num = 256;
++        if (!o.record_replay.empty()) {
++            if (!replay_records(context, ver, err)) return fatal_start_error(err);
++            return 0;
++        }
+         const int64_t pcie0 = drive.d.pcie_experts;
+         // CS-T: the file tier since the decode began (the prompt path's copies are before this)
+         const int64_t files0 = src.file_reads(), ram0 = src.ram_reads();
+diff --git a/src/models/qwen4exp/load/prefill.cpp b/src/models/qwen4exp/load/prefill.cpp
+index 781b7c9876b3ede3c2def4556f1b039a92d0b0fc..6de7ca0a4ea979b4c1d7e989e700ab0167dc154e 100644
+--- a/src/models/qwen4exp/load/prefill.cpp
++++ b/src/models/qwen4exp/load/prefill.cpp
+@@ -31,7 +31,11 @@ int prefill(Context& context) {
+     basalt::prefill::Prefill prefill;
+     double prefill_batched_ms = 0;
+     std::vector<std::pair<int32_t, int32_t>> lent;     // (residency index, slot) lent to the prompt path
+-    const int64_t n_batched = (o.prefill_until > 0 && o.prefill_until < n_prompt - 1) ? o.prefill_until : n_prompt - 1;
++    const bool replay = !o.record_replay.empty();
++    if (replay && ss.kv_group && !basalt::core::session_kv_map(ss, o.max_context, err))
++        return fatal_start_error(err);
++    const int64_t n_batched = replay ? n_prompt :
++        (o.prefill_until > 0 && o.prefill_until < n_prompt - 1) ? o.prefill_until : n_prompt - 1;
+     if (o.prefill_chunk > 0 && n_prompt > 1) {
+         void* borrow = nullptr;
+         uint64_t borrow_bytes = 0;
+@@ -115,7 +119,7 @@ int prefill(Context& context) {
+         prefill_batched_ms = std::chrono::duration<double, std::milli>(Clock::now() - tp0).count();
+         prefill_ms += prefill_batched_ms;
+         pos_start = n_batched;
+-        tok = o.tokens[(size_t) pos_start];
++        if (!replay) tok = o.tokens[(size_t) pos_start];
+         // the PLE window of the token path: the two tokens before `pos_start`
+         ss.ple_prev[0] = pos_start >= 2 ? (int32_t) o.tokens[(size_t) (pos_start - 2)] : -1;
+         ss.ple_prev[1] = pos_start >= 1 ? (int32_t) o.tokens[(size_t) (pos_start - 1)] : -1;
+diff --git a/src/models/qwen4exp/load/sessions.cpp b/src/models/qwen4exp/load/sessions.cpp
+index b4565dc422b59f7378784cfcd8ad40ed1626f504..cd842c2e11b0e8f0abd215e00fc8d9d3196fdc70 100644
+--- a/src/models/qwen4exp/load/sessions.cpp
++++ b/src/models/qwen4exp/load/sessions.cpp
+@@ -39,9 +39,10 @@ int64_t elastic_kv_floor(Context& context) {
+     auto& o = *context.o;
+     auto& g = *context.g;
+     const bool split_same = *context.split_same;
+-    const int64_t kv_base = o.batch > 0 ? basalt::core::kElasticKvBaseBatch : basalt::core::kElasticKvBase;
++    const int64_t kv_base = o.batch > 0 || !o.record_replay.empty()
++                            ? basalt::core::kElasticKvBaseBatch : basalt::core::kElasticKvBase;
+     // (a dense model has no expert cache to give the unbacked cells' VRAM to: its K/V is backed whole)
+-    return o.serve && !split_same && !g.dense() && o.kv_resident == 0 && !o.vram_elastic &&
++    return (o.serve || !o.record_replay.empty()) && !split_same && !g.dense() && o.kv_resident == 0 && !o.vram_elastic &&
+            o.max_context > kv_base ? kv_base : 0;
+ }
+ 
+diff --git a/src/models/qwen4exp/measure/record_kv.hpp b/src/models/qwen4exp/measure/record_kv.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..63fd09da2b5723368413606dc75ed7638d531c0a
+--- /dev/null
++++ b/src/models/qwen4exp/measure/record_kv.hpp
+@@ -0,0 +1,146 @@
++#pragma once
++
++#include "basalt/core/device_copy.hpp"
++#include "basalt/models/qwen4exp/decode/conversation_snapshot.hpp"
++#include "basalt/models/qwen4exp/decode/kv_arena.hpp"
++#include "basalt/models/qwen4exp/kernels/kv_q8.hpp"
++#include "basalt/models/qwen4exp/kernels/verify_kernels.hpp"
++
++#include <algorithm>
++#include <cstdint>
++#include <memory>
++#include <string>
++#include <vector>
++
++namespace basalt::core {
++
++struct RecordKvStats {
++    int64_t cells = 0;
++    // Live payload: whole K/V pages with scales, pooled keys including the moving spare,
++    // and the session's GDN, PLE and indexer state. Excludes shared tables and workspace.
++    uint64_t kv_bytes = 0, index_bytes = 0, fixed_bytes = 0;
++    // Driver-backed elastic ranges, including allocation rounding and decode headroom.
++    uint64_t mapped_before = 0, mapped_after = 0, released_bytes = 0;
++    uint64_t group_mapped_before = 0, group_mapped_after = 0, rope_mapped_bytes = 0;
++    uint64_t scratch_bytes = 0;
++};
++
++// A single session after prefill. The input is a strictly increasing list of complete QSA
++// groups. An empty list measures the original prefix. The partial last page travels intact.
++// Decode from out.cells and add prefix - out.cells to the RoPE positions. On CUDA failure
++// discard this session, since an earlier range may already have moved.
++inline bool record_kv(SessionState& ss, const ModelGeometry& g, int64_t prefix,
++                      const std::vector<int32_t>& kept_groups, int64_t reserve,
++                      RecordKvStats& out, std::string& err) {
++    out = {};
++    auto fail = [&](const std::string& reason) { err = "record KV: " + reason; return false; };
++    const int64_t page = kernels::qsa_real_shapes().page_size;
++    const int64_t layers = ss.qsa_alloc;
++    if (g.idx_block != page || g.head_dim <= 0 || g.head_dim % kernels::KV_Q8_GROUP ||
++        g.n_head_kv <= 0 || g.idx_key_dim <= 0 || !ss.qsa_states || layers < 1 ||
++        ss.qsa_ord0 != 0 || layers != g.n_qsa_layers() || ss.gdn_alloc != g.n_gdn_layers())
++        return fail("expected a complete single-device session");
++    if (prefix <= 0 || prefix > INT32_MAX || prefix > ss.max_cells || reserve < 0 ||
++        reserve > ss.max_cells - prefix) return fail("invalid prefix or decode headroom");
++    const int64_t blocks = prefix / page, tail = prefix % page;
++    int32_t prev = -1;
++    for (int32_t id : kept_groups) {
++        if (id <= prev || id >= blocks) return fail("invalid or unordered group");
++        prev = id;
++    }
++    const int64_t keep = kept_groups.empty() ? blocks : (int64_t) kept_groups.size();
++    const int64_t pages = keep + (tail != 0);
++    const uint64_t codes = (uint64_t) page * g.n_head_kv * g.head_dim;
++    const uint64_t scales = codes / kernels::KV_Q8_GROUP * sizeof(uint16_t);
++    const uint64_t row = (uint64_t) g.idx_key_dim * sizeof(float);
++    KvArena* const group = ss.kv_group;
++    if (group && (group->page_cells() != page || group->cells() < prefix ||
++                  group->cells() < keep * page + tail + reserve))
++        return fail("insufficient KV backing");
++    struct Pool { uint8_t* base; uint64_t width; int64_t count; };
++    std::vector<Pool> pools;
++    for (int64_t j = 0; j < layers; ++j) {
++        const QsaState& st = ss.qsa_states[j];
++        if (st.kv_mode != 0 || !st.kv_int8 || st.kv_q4 || st.kv_k8v5 || st.kv_hybrid ||
++            st.n_pages < blocks + (tail != 0) || st.n_slots < st.n_pages ||
++            st.idx_pooled_rows < blocks + 2 || !st.k_q || !st.v_q || !st.k_scale || !st.v_scale ||
++            !st.idx_pooled || st.kv_group != group)
++            return fail("expected resident INT8 KV and a pooled index");
++        // The elastic group interleaves all layers in page-major order. Move a page of
++        // every tenant at once, after checking that the actual carve matches that layout.
++        if (group) {
++            if (st.page_mul != 2 * layers || st.idx_pooled_stride != g.idx_key_dim * layers ||
++                !group->array(0) || !group->array(1) || !group->array(2) ||
++                (uint8_t*) st.k_q != group->array(0) + 2 * j * codes ||
++                (uint8_t*) st.v_q != group->array(0) + (2 * j + 1) * codes ||
++                (uint8_t*) st.k_scale != group->array(1) + 2 * j * scales ||
++                (uint8_t*) st.v_scale != group->array(1) + (2 * j + 1) * scales ||
++                (uint8_t*) st.idx_pooled != group->array(2) + j * row)
++                return fail("unexpected interleaved page layout");
++        } else {
++            if (st.kv_arena || st.page_mul != 1 || st.idx_pooled_stride != g.idx_key_dim)
++                return fail("unexpected flat page layout");
++            pools.push_back({(uint8_t*) st.k_q, codes, pages});
++            pools.push_back({(uint8_t*) st.v_q, codes, pages});
++            pools.push_back({(uint8_t*) st.k_scale, scales, pages});
++            pools.push_back({(uint8_t*) st.v_scale, scales, pages});
++            pools.push_back({(uint8_t*) st.idx_pooled, row, keep + 2});
++        }
++    }
++    if (group) {
++        pools.push_back({group->array(0), 2 * layers * codes, pages});
++        pools.push_back({group->array(1), 2 * layers * scales, pages});
++        pools.push_back({group->array(2), layers * row, keep + 2});
++        const auto* rope = ss.qsa_states[0].kv_arena;
++        out.rope_mapped_bytes = rope ? rope->mapped_bytes() : 0;
++        out.group_mapped_before = out.group_mapped_after = group->mapped_bytes();
++    }
++    out.cells = keep * page + tail;
++    out.kv_bytes = pages * layers * 2 * (codes + scales);
++    out.index_bytes = (keep + 1) * layers * row;
++    out.fixed_bytes = conversation_checkpoint_bytes(ss, g);
++    if (!out.fixed_bytes) return fail("invalid running state geometry");
++    out.mapped_before = out.mapped_after = session_kv_mapped_bytes(ss);
++    if (keep == blocks) return true;
++
++    // Keep both indexer spare rows. Only K/V with a partial page read the first of these
++    // extra indices. No GDN, PLE, index tail or logical block position needs changing.
++    std::vector<int32_t> ids = kept_groups;
++    ids.push_back((int32_t) blocks);
++    ids.push_back((int32_t) blocks + 1);
++    const uint64_t id_bytes = ids.size() * sizeof(int32_t);
++    uint64_t scratch = 0;
++    for (const Pool& p : pools)
++        scratch = std::max(scratch, std::min<uint64_t>(p.width * p.count, 8u << 20));
++    out.scratch_bytes = scratch + id_bytes;
++    auto ok = [&](cudaError_t e) { return e == cudaSuccess || fail(cudaGetErrorString(e)); };
++    if (!ok(cudaDeviceSynchronize())) return false;
++    uint8_t* buf = nullptr;
++    if (!ok(cudaMalloc((void**) &buf, out.scratch_bytes))) return false;
++    std::unique_ptr<uint8_t, decltype(&cudaFree)> allocation(buf, cudaFree);
++    auto* dev_ids = (int32_t*) (buf + scratch);
++    if (!ok(device_copy(dev_ids, ids.data(), id_bytes, cudaMemcpyHostToDevice))) return false;
++    for (const Pool& p : pools) {
++        // ids[i] >= i, so moving one chunk down cannot overwrite a later chunk's sources.
++        const int64_t step = (int64_t) (scratch / p.width);
++        if (step < 1) return fail("page exceeds scratch capacity");
++        for (int64_t off = 0; off < p.count; off += step) {
++            const int64_t n = std::min(step, p.count - off);
++            kernels::gather_rows(p.base, p.width, dev_ids + off, n, buf, nullptr);
++            if (!ok(cudaMemcpyAsync(p.base + off * p.width, buf, n * p.width, cudaMemcpyDeviceToDevice)))
++                return false;
++        }
++    }
++    if (!ok(cudaStreamSynchronize(nullptr))) return false;
++    allocation.reset();
++    // The primary layer's separate RoPE table must cover the original absolute positions.
++    if (group && !group->flat()) {
++        if (!group->unmap(out.cells + reserve, err)) return false;
++        out.group_mapped_after = group->mapped_bytes();
++        out.mapped_after = session_kv_mapped_bytes(ss);
++        out.released_bytes = out.mapped_before - out.mapped_after;
++    }
++    return true;
++}
++
++}  // namespace basalt::core
+diff --git a/src/models/qwen4exp/measure/record_replay.cpp b/src/models/qwen4exp/measure/record_replay.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7f79402be8caf2a560133b4b21ed93d0a837d91
+--- /dev/null
++++ b/src/models/qwen4exp/measure/record_replay.cpp
+@@ -0,0 +1,303 @@
++#include "../load/context.hpp"
++#include "record_kv.hpp"
++#include "record_replay.hpp"
++
++#include <fstream>
++#include <iostream>
++#include <sstream>
++
++namespace basalt::models::qwen4exp::generate {
++namespace {
++struct Replay {
++    int mode = 0, repeats = 0, warmup = 0, measured = 0;
++    int64_t reserve = 0;
++    std::vector<int32_t> groups, continuation;
++    std::vector<std::vector<int32_t>> questions;
++
++    bool read(const Options& o, int64_t vocab, int64_t prefix, const std::string& path) {
++        std::ifstream in(path);
++        int64_t n = 0;
++        int ng = 0, nq = 0;
++        std::string tag;
++        if (!(in >> tag >> n >> mode >> ng >> nq >> repeats >> warmup >> measured) ||
++            tag != "Q4REC1" || n != prefix || mode < 0 || mode > 2 ||
++            ng < 0 || ng > n/4 || (mode && !ng) || nq < 1 || nq > 4096 ||
++            repeats < 0 || repeats > 100 || warmup < 0 || warmup > 4096 || measured < 1 || measured > 4096)
++            return false;
++        groups.resize((size_t) ng);
++        int32_t prev = -1;
++        for (auto& group : groups) {
++            if (!(in >> group) || group <= prev || group >= n/4) return false;
++            prev = group;
++        }
++        auto read_tokens = [&](std::vector<int32_t>& dst, int width) {
++            dst.resize((size_t) width);
++            for (auto& t : dst) if (!(in >> t) || t < 0 || t >= vocab) return false;
++            return true;
++        };
++        if (!read_tokens(continuation, warmup + measured)) return false;
++        questions.resize((size_t) nq);
++        for (int i = 0; i < nq; ++i) {
++            int len = 0;
++            if (!(in >> len) || len < 1 || len > o.max_context - n) return false;
++            int64_t extra = o.max_new;
++            if (i == 0 && repeats) extra = std::max<int64_t>(extra, warmup + measured);
++            reserve = std::max(reserve, len + extra);
++            if (n + reserve > o.max_context || !read_tokens(questions[(size_t) i], len)) return false;
++        }
++        return !(in >> tag) && in.eof();
++    }
++};
++
++double elapsed(Clock::time_point start) {
++    return std::chrono::duration<double, std::milli>(Clock::now()-start).count();
++}
++} // namespace
++
++// All questions fork the same prefill. Writes past the prefix are overwritten by
++// the next branch. The host checkpoint holds the running state and partial index row.
++bool replay_records(Context& ctx, basalt::core::Verifier& ver, std::string& error) {
++    auto& ss = *ctx.ss;
++    const auto& g = *ctx.g;
++    const auto& o = *ctx.o;
++    auto& drive = *ctx.drive;
++    const int64_t prefix = *ctx.spec_pos;
++    Replay data;
++    if (prefix != (int64_t) o.tokens.size() || !data.read(o, *ctx.n_vocab, prefix, o.record_replay)) {
++        error = "record replay: invalid prefix, input or context budget";
++        return false;
++    }
++    std::vector<std::vector<int32_t>> additional;
++    if (o.record_stdin) {
++        if (data.mode > 1 || data.repeats || data.questions.size() != 1) {
++            error = "record stdin: choose mode 0 or 1 with one placeholder question and no timing";
++            return false;
++        }
++        data.reserve = o.max_context - prefix;
++    }
++    for (const auto& path : o.record_extra) {
++        Replay extra;
++        if (data.mode != 2 || !extra.read(o, *ctx.n_vocab, prefix, path) || !extra.mode ||
++            extra.reserve != data.reserve || extra.questions != data.questions ||
++            extra.repeats != data.repeats || extra.warmup != data.warmup ||
++            extra.measured != data.measured || extra.continuation != data.continuation) {
++            error = "multi replay: need mode 2, matching suffixes and timing for " + path;
++            return false;
++        }
++        additional.push_back(std::move(extra.groups));
++    }
++    if (cudaDeviceSynchronize() != cudaSuccess) {
++        error = "record replay: prefill did not complete";
++        return false;
++    }
++    basalt::core::ConversationCheckpoint state;
++    state.ids.assign(o.tokens.begin(), o.tokens.end());
++    if (!basalt::core::conversation_checkpoint_save(state, ss, g, error)) return false;
++
++    // Private one-time snapshot, separate from the session's VMM arena. The
++    // ordinal and memory counters refer to each live session, not to this copy.
++    struct Part { uint8_t* ptr; size_t bytes; };
++    std::vector<Part> parts;
++    std::unique_ptr<uint8_t, decltype(&cudaFree)> image(nullptr, cudaFree);
++    auto* arena = ss.kv_group;
++    const int64_t backing = arena ? arena->cells() : 0;
++    const uint64_t mapped = arena ? arena->mapped_bytes() : 0;
++    auto ok = [&](cudaError_t status) {
++        if (status == cudaSuccess) return true;
++        error = std::string("multi replay snapshot: ") + cudaGetErrorString(status);
++        return false;
++    };
++    auto transfer = [&](bool restore) {
++        if (!ok(cudaDeviceSynchronize())) return false;
++        if (restore && arena) {
++            if (!arena->map(backing, error)) return false;
++            if (arena->cells() != backing || arena->mapped_bytes() != mapped) {
++                error = "multi replay: restored KV backing differs from original";
++                return false;
++            }
++        }
++        auto* p = image.get();
++        for (const auto& part : parts) {
++            if (!ok(cudaMemcpyAsync(restore ? part.ptr : p, restore ? p : part.ptr,
++                                    part.bytes, cudaMemcpyDeviceToDevice))) return false;
++            p += part.bytes;
++        }
++        return ok(cudaDeviceSynchronize());
++    };
++    if (!additional.empty()) {
++        // Delegate layout, capacity, pointer and partial-page validation to the
++        // original engine. Passing no groups requests a non-mutating full view.
++        basalt::core::RecordKvStats full;
++        if (!basalt::core::record_kv(ss, g, prefix, {}, data.reserve, full, error)) return false;
++        const size_t pages = (prefix + 3) / 4;
++        const size_t codes = pages * 4 * g.n_head_kv * g.head_dim;
++        const size_t scales = codes / basalt::kernels::KV_Q8_GROUP * sizeof(uint16_t);
++        // record_kv gathers two spare rows, even when the final page is full.
++        const size_t rows = (prefix / 4 + 2) * g.idx_key_dim * sizeof(float);
++        const size_t layers = ss.qsa_alloc;
++        if (arena) {
++            parts.push_back({arena->array(0), layers * 2 * codes});
++            parts.push_back({arena->array(1), layers * 2 * scales});
++            parts.push_back({arena->array(2), layers * rows});
++        } else {
++            for (size_t j = 0; j < layers; ++j) {
++                const auto& q = ss.qsa_states[j];
++                parts.push_back({(uint8_t*)q.k_q, codes});
++                parts.push_back({(uint8_t*)q.v_q, codes});
++                parts.push_back({(uint8_t*)q.k_scale, scales});
++                parts.push_back({(uint8_t*)q.v_scale, scales});
++                parts.push_back({(uint8_t*)q.idx_pooled, rows});
++            }
++        }
++        size_t bytes = 0;
++        for (const auto& p : parts) bytes += p.bytes;
++        if (bytes != full.kv_bytes + full.index_bytes + layers * g.idx_key_dim * sizeof(float)) {
++            error = "multi replay: unexpected INT8 layout";
++            return false;
++        }
++        uint8_t* tmp = nullptr;
++        if (!ok(cudaMalloc((void**)&tmp, bytes))) return false;
++        image.reset(tmp);
++        if (!transfer(false)) return false;
++        std::printf("multi_snapshot_bytes %zu\n", bytes);
++        std::printf("multi_replay 0\n");
++        std::fflush(stdout);
++    }
++
++    auto rewind = [&]() {
++        return ver.wait_commit(error) && basalt::core::conversation_checkpoint_restore(state, ss, g, error);
++    };
++    int64_t pos = 0;
++    int32_t next = -1;
++    auto step = [&](int32_t id) {
++        drive.d.layers = drive.d.experts = 0;
++        drive.d.failed = false;
++        if (!ver.run(1, &id, pos, &drive_pool_multi, &drive, &next, error)) return false;
++        if (drive.d.failed) { error = "record replay: expert dispatch failed"; return false; }
++        ++pos;
++        return ver.commit(1, error);
++    };
++    auto run = [&](bool compact) {
++        if (!rewind()) return false;
++        basalt::core::RecordKvStats stats;
++        const std::vector<int32_t> all;
++        const auto start = Clock::now();
++        if (!basalt::core::record_kv(ss, g, prefix, compact ? data.groups : all, data.reserve, stats, error))
++            return false;
++        const double move_ms = elapsed(start);
++        if (compact) {
++            // Checkpoint restore uses the physical length for the spare index row,
++            // and the original last two IDs for the PLE window.
++            state.ids.resize((size_t) stats.cells);
++            for (size_t k = 1; k <= 2; ++k)
++                state.ids[state.ids.size()-k] = (int32_t) o.tokens[o.tokens.size()-k];
++        }
++        ver.set_solo_rope_offset((int32_t) (prefix-stats.cells));
++        const char* mode = compact ? "record" : "full";
++        std::ostringstream line;
++        line << "record_kv " << mode << " prefix " << prefix << " cells " << stats.cells
++             << " kv_bytes " << stats.kv_bytes << " index_bytes " << stats.index_bytes
++             << " fixed_bytes " << stats.fixed_bytes << " mapped_before " << stats.mapped_before
++             << " mapped_after " << stats.mapped_after << " released_bytes " << stats.released_bytes
++             << " group_before " << stats.group_mapped_before << " group_after " << stats.group_mapped_after
++             << " rope_bytes " << stats.rope_mapped_bytes << " scratch_bytes " << stats.scratch_bytes
++             << " reserve " << data.reserve << " prefill_ms " << *ctx.prefill_ms << " move_ms " << move_ms;
++        std::printf("%s\n", line.str().c_str());
++        std::fflush(stdout);
++        std::vector<int32_t> committed;
++        auto answer = [&](size_t i, Clock::time_point t0) {
++            if (!ver.wait_commit(error)) return false;
++            const double first_ms = elapsed(t0);
++            std::ostringstream output;
++            const auto t1 = Clock::now();
++            for (int64_t n = 0; n < o.max_new; ++n) {
++                output << " " << next;
++                if (std::find(o.eos_ids.begin(), o.eos_ids.end(), (int64_t) next) != o.eos_ids.end()) break;
++                if (n + 1 < o.max_new) {
++                    if (o.record_stdin) committed.push_back(next);
++                    if (!step(next)) return false;
++                }
++            }
++            if (!ver.wait_commit(error)) return false;
++            std::printf("record_answer %s %zu %.6f %.6f%s\n", mode, i, first_ms, elapsed(t1), output.str().c_str());
++            std::fflush(stdout);
++            return true;
++        };
++        if (o.record_stdin) {
++            std::string request;
++            size_t i = 0;
++            while (std::getline(std::cin, request)) {
++                std::istringstream input(request);
++                int64_t len = 0;
++                if (!(input >> len) || len < 0 || len > data.reserve - o.max_new) {
++                    error = "record stdin: invalid suffix length or context budget";
++                    return false;
++                }
++                std::vector<int32_t> suffix(static_cast<size_t>(len));
++                for (auto& id : suffix) {
++                    if (!(input >> id) || id < 0 || id >= *ctx.n_vocab) {
++                        error = "record stdin: invalid or missing token id";
++                        return false;
++                    }
++                }
++                std::string excess;
++                if (input >> excess) {
++                    error = "record stdin: excess input on request line";
++                    return false;
++                }
++                if (!len) break;
++                const auto t0 = Clock::now();
++                // Only a complete previous branch may be reused. The final emitted token was never committed.
++                const bool reuse = !committed.empty() && suffix.size() >= committed.size() &&
++                    std::equal(committed.begin(), committed.end(), suffix.begin());
++                const size_t begin = reuse ? committed.size() : 0;
++                if (o.record_trace) std::printf("exam_branch %zu reused %zu total %zu\n", i, begin, suffix.size());
++                if (!reuse) {
++                    if (!rewind()) return false;
++                    pos = stats.cells;
++                }
++                for (size_t j = begin; j < suffix.size(); ++j) if (!step(suffix[j])) return false;
++                committed = std::move(suffix);
++                if (!answer(i++, t0)) return false;
++            }
++            return true;
++        }
++        auto condition = [&](const std::vector<int32_t>& suffix) {
++            if (!rewind()) return false;
++            pos = stats.cells;
++            for (int32_t t : suffix) if (!step(t)) return false;
++            return true;
++        };
++        for (int rep = 0; rep < data.repeats; ++rep) {
++            if (!condition(data.questions.front())) return false;
++            for (int i = 0; i < data.warmup; ++i) if (!step(data.continuation[(size_t) i])) return false;
++            if (!ver.wait_commit(error)) return false;
++            const auto t0 = Clock::now();
++            for (int i = data.warmup; i < data.warmup + data.measured; ++i)
++                if (!step(data.continuation[(size_t) i])) return false;
++            if (!ver.wait_commit(error)) return false;
++            std::printf("record_ms %s %d %.9f\n", mode, rep, elapsed(t0)/data.measured);
++        }
++        for (size_t i = 0; i < data.questions.size(); ++i) {
++            const auto t0 = Clock::now();
++            if (!condition(data.questions[i]) || !answer(i, t0)) return false;
++        }
++        return true;
++    };
++    if (data.mode != 1 && !run(false)) return false;
++    if (additional.empty()) return data.mode == 0 || run(true);
++    for (size_t k = 0; k <= additional.size(); ++k) {
++        if (k) {
++            data.groups = std::move(additional[k-1]);
++            std::printf("multi_replay %zu\n", k);
++            std::fflush(stdout);
++        }
++        if (!ver.wait_commit(error) || !transfer(true)) return false;
++        state.ids.assign(o.tokens.begin(), o.tokens.end());
++        ver.set_solo_rope_offset(0);
++        // run restores the unmodified host checkpoint before selecting groups.
++        if (!run(true)) return false;
++    }
++    return true;
++}
++} // namespace basalt::models::qwen4exp::generate
+diff --git a/src/models/qwen4exp/measure/record_replay.hpp b/src/models/qwen4exp/measure/record_replay.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a0d8fbc163ebcae35d6a43536df36d5368d319d
+--- /dev/null
++++ b/src/models/qwen4exp/measure/record_replay.hpp
+@@ -0,0 +1,9 @@
++#pragma once
++
++#include <string>
++
++namespace basalt::core { class Verifier; }
++namespace basalt::models::qwen4exp::generate {
++struct Context;
++bool replay_records(Context& context, basalt::core::Verifier& ver, std::string& error);
++}
+diff --git a/src/program/cli/help.cpp b/src/program/cli/help.cpp
+index af7e1648d9ec97685e5fde6afc54c4f4eb896335..147ecc0eb5604c25b9ab537ac9eabc40fe81680f 100644
+--- a/src/program/cli/help.cpp
++++ b/src/program/cli/help.cpp
+@@ -83,6 +83,10 @@ void usage() {
+                  "  --greedy             argmax (the default)\n"
+                  "  --seed S             enable sampling with this Philox seed\n"
+                  "  --top-k N --top-p F --temperature F\n"
++                 "  --record-replay PATH offline Qwen4 INT8 retained-page replay of a pretokenized prefix\n"
++                 "  --record-stdin       read suffixes interactively for a single replay branch\n"
++                 "  --record-trace       print interactive branch reuse counts\n"
++                 "  --record-extra PATH  replay another mask on the same prefill (repeatable)\n"
+                  "  --dump-residual PATH write the final R (hc x n_embd, f32) for head bisection\n"
+ 
+                  "  --dump-routing PATH  write the routed expert ids and weights per layer per position\n"
+diff --git a/tests/core/record_kv_test.cpp b/tests/core/record_kv_test.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..324e8a3f6bff5a50806ffaa53ba9494018f374ad
+--- /dev/null
++++ b/tests/core/record_kv_test.cpp
+@@ -0,0 +1,134 @@
++// Verify byte-for-byte page selection on both resident INT8 layouts.
++#include "../../src/models/qwen4exp/measure/record_kv.hpp"
++#include "../../src/models/qwen4exp/meta.hpp"
++
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <random>
++
++using namespace basalt::core;
++
++namespace {
++
++void check(bool valid, const char* label, const std::string& error = {}) {
++    if (valid) return;
++    std::fprintf(stderr, "FAIL %s %s\n", label, error.c_str());
++    std::exit(1);
++}
++
++void gpu(cudaError_t e) { check(e == cudaSuccess, cudaGetErrorString(e)); }
++
++void exercise(bool elastic, int tail) {
++    ModelGeometry g;
++    const auto shape = basalt::models::qwen4exp::kA3b;
++    g.n_layers = 40;
++    g.n_embd = shape.embd;
++    g.n_head = shape.heads;
++    g.n_ff = shape.ff;
++    g.hc_lr = shape.lr;
++    g.ssm_v_heads = shape.gdn_v;
++    g.ssm_conv_channels = shape.conv();
++    g.ssm_value_dim = shape.value();
++    g.ple_dim = 128;
++    g.n_expert = 256;
++    g.n_expert_used = 8;
++    basalt::models::qwen4exp::select_shape(g);
++    qsa_set_kv_int8(true);
++    qsa_set_kv_elastic(elastic ? 512 : 0);
++    constexpr int cap = 4096, blocks = 998, reserve = 64;
++    const int prefix = blocks * 4 + tail;
++    SessionState s;
++    void* base = nullptr;
++    std::string err;
++    gpu(cudaMalloc(&base, session_bytes(g, cap, g.n_expert_used)));
++    check(session_init(g, cap, g.n_expert_used, base, s) != 0, "init");
++    check(!elastic || s.kv_group, "group");
++    check(session_kv_map(s, cap, err), "map", err);
++
++    std::mt19937 rng(8302 + tail);
++    std::vector<int32_t> kept;
++    for (int i = 0; i < blocks; ++i)
++        if (i < 8 || (rng() & 1) || i >= blocks - 10) kept.push_back(i);
++    const int cells = (int) kept.size() * 4 + tail;
++    struct Part {
++        void* ptr;
++        size_t width, pitch;
++        bool index;
++        std::vector<uint8_t> data;
++    };
++    std::vector<Part> parts;
++    for (int j = 0; j < s.qsa_alloc; ++j) {
++        const auto& q = s.qsa_states[j];
++        auto add = [&](void* ptr, size_t width, bool index = false) {
++            const size_t n = blocks + (index ? 2 : (tail != 0));
++            const size_t pitch = index ? q.idx_pooled_stride * sizeof(float) : q.page_mul * width;
++            parts.push_back({ptr, width, pitch, index, std::vector<uint8_t>(n * width)});
++            auto& data = parts.back().data;
++            for (size_t i = 0; i < data.size(); i += 4) {
++                const uint32_t word = rng();
++                std::memcpy(data.data() + i, &word, 4);
++            }
++            gpu(cudaMemcpy2D(ptr, pitch, data.data(), width, width, n, cudaMemcpyHostToDevice));
++        };
++        add(q.k_q, 2048);
++        add(q.v_q, 2048);
++        add(q.k_scale, 64);
++        add(q.v_scale, 64);
++        add(q.idx_pooled, 512, true);
++    }
++    auto& q = s.qsa_states[0];
++    std::vector<void*> protected_state = {s.gdn_state, s.ple_hist, q.idx_tail, q.idx_dead, q.idx_block_pos,
++                                          q.cos_tab + (cap - 1) * g.n_rot / 2};
++    for (void* ptr : protected_state) gpu(cudaMemset(ptr, 0x5c, 4));
++    RecordKvStats stats;
++    check(!record_kv(s, g, prefix, {0, 2, 1}, reserve, stats, err), "unsorted ids");
++    check(!record_kv(s, g, prefix, {0, 1, 1}, reserve, stats, err), "repeated ids");
++    check(!record_kv(s, g, prefix, {-1}, reserve, stats, err), "negative id");
++    check(!record_kv(s, g, prefix, {blocks}, reserve, stats, err), "partial page in list");
++    check(!record_kv(s, g, prefix, kept, cap, stats, err), "invalid horizon");
++    check(record_kv(s, g, prefix, {}, reserve, stats, err), "full", err);
++    check(stats.cells == prefix && stats.scratch_bytes == 0 && stats.released_bytes == 0, "full no-op");
++    const auto before = stats;
++    check(record_kv(s, g, prefix, kept, reserve, stats, err), "compact", err);
++    check(stats.cells == cells && stats.kv_bytes == (uint64_t) ((cells + 3) / 4) * 4 * 1056 * 10 &&
++          stats.index_bytes == (kept.size() + 1) * 512 * 10 && stats.fixed_bytes == before.fixed_bytes,
++          "payload");
++    check(stats.mapped_before == before.mapped_after &&
++          stats.released_bytes == before.group_mapped_after - stats.group_mapped_after &&
++          stats.rope_mapped_bytes == before.rope_mapped_bytes, "mapped ranges");
++    if (elastic && !s.kv_group->flat())
++        check(stats.released_bytes > 0 && session_kv_cells(s) >= cells + reserve, "VRAM return");
++    else check(stats.released_bytes == 0, "flat allocation");
++    for (void* ptr : protected_state) {
++        uint32_t value = 0;
++        gpu(cudaMemcpy(&value, ptr, 4, cudaMemcpyDeviceToHost));
++        check(value == 0x5c5c5c5c, "running state or absolute RoPE row changed");
++    }
++    for (const auto& part : parts) {
++        const size_t n = kept.size() + (part.index ? 2 : (tail != 0));
++        std::vector<uint8_t> got(n * part.width);
++        gpu(cudaMemcpy2D(got.data(), part.width, part.ptr, part.pitch, part.width, n, cudaMemcpyDeviceToHost));
++        for (size_t r = 0; r < n; ++r) {
++            const size_t src = r < kept.size() ? kept[r] : blocks + r - kept.size();
++            check(std::memcmp(got.data() + r * part.width, part.data.data() + src * part.width, part.width) == 0,
++                  "different page or indexer row");
++        }
++    }
++    check(session_kv_map(s, cap, err), "remap", err);
++    check(session_kv_mapped_bytes(s) == before.mapped_before, "mapping restored");
++    session_release(s);
++    delete[] s.qsa_states;
++    gpu(cudaFree(base));
++}
++
++}  // namespace
++
++int main() {
++    int n = 0;
++    if (cudaGetDeviceCount(&n) != cudaSuccess || n == 0) return 77;
++    for (bool elastic : {false, true})
++        for (int tail = 0; tail < 4; ++tail) exercise(elastic, tail);
++    std::puts("record KV: flat and elastic INT8, all tail lengths, exact match");
++    return 0;
++}

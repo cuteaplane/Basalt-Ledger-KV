@@ -1,0 +1,3 @@
+# Only used by the 128K work-order benchmark. No model runtime in Python.
+tokenizers==0.23.2
+Jinja2==3.1.6
