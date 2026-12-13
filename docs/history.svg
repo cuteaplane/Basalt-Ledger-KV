@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">4M 外部日志的单键召回</title>
+  <desc id="desc">4 段各 16 题全部答对，48 个目标位于最近 1M 之前。</desc>
+  <rect width="1200" height="300" rx="24" fill="#102f30"/>
+  <defs>
+    <g id="row">
+      <rect width="22" height="22" rx="5"/><rect x="30" width="22" height="22" rx="5"/>
+      <rect x="60" width="22" height="22" rx="5"/><rect x="90" width="22" height="22" rx="5"/>
+      <rect x="120" width="22" height="22" rx="5"/><rect x="150" width="22" height="22" rx="5"/>
+      <rect x="180" width="22" height="22" rx="5"/><rect x="210" width="22" height="22" rx="5"/>
+    </g>
+    <g id="segment"><use href="#row"/><use href="#row" y="30"/></g>
+  </defs>
+  <g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="700">
+    <text x="45" y="58" font-size="33" fill="#fffef8">4M 外部日志</text>
+    <text x="1155" y="58" font-size="29" text-anchor="end" fill="#76e0b9">单键召回 64 / 64</text>
+    <g font-family="DejaVu Sans Mono,monospace" fill="#fffef8" font-size="25">
+      <text x="45" y="111">0 – 1M</text><text x="337" y="111">1 – 2M</text>
+      <text x="629" y="111">2 – 3M</text><text x="921" y="111">3 – 4M</text>
+    </g>
+    <g fill="#ffd268"><use href="#segment" x="45" y="133"/><use href="#segment" x="337" y="133"/><use href="#segment" x="629" y="133"/></g>
+    <use href="#segment" x="921" y="133" fill="#76e0b9"/>
+    <path d="M45 206v10h816v-10" stroke="#ffd268" stroke-width="3" fill="none"/>
+    <path d="M921 206v10h232v-10" stroke="#76e0b9" stroke-width="3" fill="none"/>
+    <text x="453" y="265" font-size="28" text-anchor="middle" fill="#ffd268">最近 1M 之前的原文　48 / 48</text>
+    <text x="1037" y="265" font-size="26" text-anchor="middle" fill="#76e0b9">最近 1M　16 / 16</text>
+  </g>
+</svg>

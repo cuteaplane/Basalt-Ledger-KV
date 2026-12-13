@@ -1,0 +1,121 @@
+{
+  "journals": {
+    "128k": {
+      "sha256": "bd7d001cf88cdd1f85cab0aad78fed946fc65fac4656c568a4c0dc94ffcb64f8",
+      "rebuilt_sha256": "bd7d001cf88cdd1f85cab0aad78fed946fc65fac4656c568a4c0dc94ffcb64f8",
+      "bytes": 412139,
+      "lines": 4064,
+      "keys": 1354,
+      "history_tokens": 131072
+    },
+    "1m": {
+      "sha256": "dd3e9787193eaaaedee7083aaa17b568f12cbd13d0d0433630e30d706e630268",
+      "rebuilt_sha256": "dd3e9787193eaaaedee7083aaa17b568f12cbd13d0d0433630e30d706e630268",
+      "bytes": 3290599,
+      "lines": 32473,
+      "keys": 10825,
+      "history_tokens": 1046400
+    },
+    "1m-b": {
+      "sha256": "f974e5d6949f9b94bf0e4ab709d3e6db9501e92f37b02c59590bd18c08ca6302",
+      "rebuilt_sha256": "f974e5d6949f9b94bf0e4ab709d3e6db9501e92f37b02c59590bd18c08ca6302",
+      "bytes": 3290891,
+      "lines": 32496,
+      "keys": 10833,
+      "history_tokens": 1046400
+    },
+    "4m": {
+      "sha256": "7de82b7fe6a5f34dc1a3d9ff04f8f45be0d22b5acf44e339c55fac6f7ad0062a",
+      "rebuilt_sha256": "7de82b7fe6a5f34dc1a3d9ff04f8f45be0d22b5acf44e339c55fac6f7ad0062a",
+      "bytes": 13191485,
+      "lines": 130241,
+      "keys": 43419,
+      "history_tokens": 4194304
+    },
+    "stress": {
+      "sha256": "2efa4c45fe62b38dced0b650f83ac25897c2d70a48a235bd6181e01d3d892b9b",
+      "rebuilt_sha256": "2efa4c45fe62b38dced0b650f83ac25897c2d70a48a235bd6181e01d3d892b9b",
+      "bytes": 423492,
+      "lines": 4243,
+      "keys": 1401,
+      "history_tokens": 131072,
+      "verified_changes": 16
+    },
+    "420278191": {
+      "sha256": "e383f0668fad067cc45664b75b10c98fce735a3b197ac93699cde4205f52bf6d",
+      "rebuilt_sha256": "e383f0668fad067cc45664b75b10c98fce735a3b197ac93699cde4205f52bf6d",
+      "bytes": 424679,
+      "lines": 4250,
+      "keys": 1416,
+      "history_tokens": 131072
+    },
+    "420278243": {
+      "sha256": "a644fb315b4718db535497f4000f50a61d1ea6f220fee755236806f78061cb9d",
+      "rebuilt_sha256": "a644fb315b4718db535497f4000f50a61d1ea6f220fee755236806f78061cb9d",
+      "bytes": 424545,
+      "lines": 4244,
+      "keys": 1414,
+      "history_tokens": 131072
+    },
+    "420278244": {
+      "sha256": "232fd7cfa239b3eb0b3e07d037ea19a43a884fc55a2058fa3f9c86710b976ee4",
+      "rebuilt_sha256": "232fd7cfa239b3eb0b3e07d037ea19a43a884fc55a2058fa3f9c86710b976ee4",
+      "bytes": 423820,
+      "lines": 4240,
+      "keys": 1413,
+      "history_tokens": 131072
+    },
+    "420278245": {
+      "sha256": "220e6d5d452772f8b21cf76564669b1b18275a971bd2bcab570adebdb108290b",
+      "rebuilt_sha256": "220e6d5d452772f8b21cf76564669b1b18275a971bd2bcab570adebdb108290b",
+      "bytes": 424255,
+      "lines": 4242,
+      "keys": 1414,
+      "history_tokens": 131072
+    },
+    "420278246": {
+      "sha256": "959ad96a227e8672830f862c85053e122d3e22192ce9596bd137481a05d9744f",
+      "rebuilt_sha256": "959ad96a227e8672830f862c85053e122d3e22192ce9596bd137481a05d9744f",
+      "bytes": 425042,
+      "lines": 4251,
+      "keys": 1417,
+      "history_tokens": 131072
+    },
+    "420278247": {
+      "sha256": "887f3d5c5aaaff447739e1d6fdc43840e8e1964314e14072142d98b8fe7107a1",
+      "rebuilt_sha256": "887f3d5c5aaaff447739e1d6fdc43840e8e1964314e14072142d98b8fe7107a1",
+      "bytes": 424263,
+      "lines": 4244,
+      "keys": 1414,
+      "history_tokens": 131072
+    }
+  },
+  "replay_1m": {
+    "full": {
+      "prefix": 1046467,
+      "reserve": 2048,
+      "kv_bytes": 11050702080,
+      "index_bytes": 1339479040,
+      "mapped_before": 12683575296,
+      "mapped_after": 12683575296,
+      "group_after": 12415139840,
+      "prefill_ms": 43307.1,
+      "mode": "elastic",
+      "load_bytes": 132300544,
+      "session_mib": 12170.172
+    },
+    "short": {
+      "prefix": 580,
+      "reserve": 2048,
+      "kv_bytes": 6124800,
+      "index_bytes": 747520,
+      "mapped_before": 0,
+      "mapped_after": 0,
+      "group_after": 0,
+      "prefill_ms": 118.93,
+      "mode": "flat",
+      "load_bytes": 105390848,
+      "session_mib": 100.509
+    }
+  }
+}

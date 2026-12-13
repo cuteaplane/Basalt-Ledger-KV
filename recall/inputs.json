@@ -1,0 +1,26 @@
+{
+  "128k": {
+    "journal": "bd7d001cf88cdd1f85cab0aad78fed946fc65fac4656c568a4c0dc94ffcb64f8",
+    "cases": "7e9636157054b4ddfe891c92d493924e16c4c931576fb8b39d65af07113ee6a8",
+    "prefix": "1b24c1635196eaf9a1be071ef27fa6789917462c313062e7cbccc24fbe43542b",
+    "short_prompts": "ac1b9b97317bb78e46b8155368f9c3dff2ef8a9d1936d17c0f1f18a64098264d"
+  },
+  "1m": {
+    "journal": "dd3e9787193eaaaedee7083aaa17b568f12cbd13d0d0433630e30d706e630268",
+    "cases": "ada014ca2b7d2206e887d96fa03c9c57f57dfdfecbe29a5d41e1cf9d7dc4dcaa",
+    "prefix": "fe529c8ccd7d066c87ab3e216efac7e9e7083df652593c0017f5012868d4e05b",
+    "short_prompts": "a5e05890493960c28347197f4ec35b32da4a328fee33da0cbf06c8a1a4889260"
+  },
+  "1m-b": {
+    "journal": "f974e5d6949f9b94bf0e4ab709d3e6db9501e92f37b02c59590bd18c08ca6302",
+    "cases": "4090d929a1282e5a7a43223b903943978b6c14a18ad5600252cdcc2b78e2e8ec",
+    "prefix": "620a9cfbab1cfe7c0f526bfbb91f8170d80a48d1e71591d1c11f39691982cdcf",
+    "short_prompts": "d33183f71384708d94275cd54c6537d6ba969efdd6f39ef7dc16ec1df9d5f212"
+  },
+  "4m": {
+    "journal": "7de82b7fe6a5f34dc1a3d9ff04f8f45be0d22b5acf44e339c55fac6f7ad0062a",
+    "cases": "6e09b6a30008fbb6109a5f7e2a308d6bf2335fd4b13939de47a72cdffd2798a3",
+    "prefix": null,
+    "short_prompts": "539482c67712c8977e52bdb27813a1e561fe4f74a23190db6d3c3bd35a2a9e8b"
+  }
+}
