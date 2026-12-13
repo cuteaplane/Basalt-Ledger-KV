@@ -2,7 +2,7 @@
 
 有明确标识符时，先在 CPU 上按原文行号建索引，再按提问顺序读出相应的完整记录，交给模型写答案。索引不存答案。完整 KV 对照会提前读完同一份日志，回答时复用已经算好的前缀。
 
-[成绩和局限](results/README.md) · [逐题表](results/keys.csv) · [输入指纹](inputs.json)
+[显存对照](memory.md) · [成绩和局限](results/README.md) · [逐题表](results/keys.csv) · [输入指纹](inputs.json)
 
 另见 [128K 工具调用、改派和预订任务](agent_perf/README.md)。在仓库根目录运行 `python3 recall/agent_perf/verify.py`，用标准库复核这三组任务已保存的 1,773 次模型请求和耗时。
 

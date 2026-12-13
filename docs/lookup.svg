@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="478" viewBox="0 0 1120 478" role="img" aria-labelledby="title desc">
+  <title id="title">从 4M 工具日志中回读一行原文</title>
+  <desc id="desc">CPU 先扫描原始文件，记录每个标识符所在行的字节位置。收到问题后，按标识符读出最后一条匹配记录，把原文、问题和本组历史一起发给千问，模型生成答案。</desc>
+  <rect width="1120" height="478" rx="24" fill="#102f30"/>
+  <g font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">
+    <g fill="#76e0b9" font-size="23" font-weight="700">
+      <text x="37" y="52">01　准备日志</text>
+      <text x="37" y="257">02　每次提问</text>
+    </g>
+    <path d="M224 44H1082M224 249H1082" stroke="#41625f" stroke-width="2"/>
+    <rect x="36" y="77" width="466" height="124" rx="15" fill="#214444"/>
+    <rect x="618" y="77" width="466" height="124" rx="15" fill="#214444"/>
+    <g stroke="#76e0b9" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M70 114h34l14 14v42H70z M103 115v14h14M82 142h23M82 154h19"/>
+      <path d="M653 119h5m10 0h33m-48 20h5m10 0h33m-48 20h5m10 0h33"/>
+      <path d="M520 139H599m-12-12 12 12-12 12"/>
+      <path d="M758 201v11q0 10-10 10H582q-10 0-10 10v51m-10-12 10 12 10-12"/>
+    </g>
+    <g fill="#fffef8" font-size="30" font-weight="700">
+      <text x="150" y="131">4M 原始日志</text>
+      <text x="732" y="131">CPU 建索引</text>
+    </g>
+    <g fill="#d3e8df" font-size="23">
+      <text x="151" y="171">保留文件中的全部原文</text>
+      <text x="733" y="171">标识符 → 行号和字节位置</text>
+    </g>
+    <rect x="36" y="292" width="296" height="144" rx="15" fill="#fffaf0"/>
+    <rect x="398" y="292" width="348" height="144" rx="15" fill="#ffd268"/>
+    <rect x="812" y="292" width="272" height="144" rx="15" fill="#76e0b9"/>
+    <path d="M347 364h35l-10-10m10 10-10 10m389-10h35l-10-10m10 10-10 10" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <g fill="#102f30" text-anchor="middle">
+      <g font-size="27" font-weight="700">
+        <text x="184" y="350">从问题提取标识符</text>
+        <text x="572" y="350">回读第 64,113 行</text>
+        <text x="948" y="350">千问生成答案</text>
+      </g>
+      <text x="184" y="397" font-family="'DejaVu Sans Mono',monospace" font-size="24">ash-r415-upper</text>
+      <text x="572" y="396" font-size="22">原文 + 问题 + 本组历史</text>
+      <text x="948" y="402" font-size="37" font-family="'DejaVu Sans Mono',monospace" font-weight="bold">1795664</text>
+    </g>
+  </g>
+</svg>
