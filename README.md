@@ -1,5 +1,7 @@
 # Basalt Ledger KV
 
+[Ledger 原项目视频 · B 站 @skeleton_x](https://www.bilibili.com/video/BV1voCLzaEbf/)　·　[Ledger 源码](https://github.com/Mr-Skeleton-Max/Ledger)　·　[本实验复现步骤](docs/reproduce.md)
+
 **只带三分之一的笔记，开卷考试还能过几题？**
 
 我们让原版 Qwen4-35B-A3B 读完 128K 模拟日志，先整理缓存，再给它做工单。保留标识符和编号之间的整段文字后，单会话的 **KV 与索引映射省了 66.5%**，**解码快了约 4.1%**，64 题通过 58 题。三组用同一份 NVFP4 权重和 INT8 KV，无需微调。
