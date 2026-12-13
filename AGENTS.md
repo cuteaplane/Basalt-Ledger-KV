@@ -11,3 +11,5 @@ Always distinguish saved-score verification, input verification and actual GPU e
 
 
 [Historical agent exams](docs/agent-exam.md) cover two distinct tests. The BFCL v3 subset uses full KV for both weights and yields 10/32 versus 11/32. Only the work-order exam overlaps the first batch of the 64-task benchmark. The four earlier work-order configurations all passed the same 30 of 32 tasks. Keep these results separate.
+
+[Decode speed](speed/README.md) is measured after the first token. Run `python3 speed/verify.py` for all 615 model calls and `python3 -m bench.decode --csv speed/fixed.csv` for fixed continuations. Keep throughput separate from task completion time and prefill latency.
