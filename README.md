@@ -1,11 +1,13 @@
 # Basalt Ledger KV
 
 > [!NOTE]
-> 本仓库原为B站站长碧诗（[bishikira](https://github.com/bishikira)）的 [Basalt-Ledger-KV](https://github.com/bishikira/Basalt-Ledger-KV) 的 Fork。2026 年 12 月 17 日，原仓库已无法公开访问，本仓库也不再显示 Fork 标识，疑似原仓库删除之后被Github设为Upstream。
+> 本仓库原为疑似B站站长碧诗（[bishikira](https://github.com/bishikira)）的 [Basalt-Ledger-KV](https://github.com/bishikira/Basalt-Ledger-KV) 的 Fork。2026 年 12 月 17 日，原仓库已无法公开访问，本仓库也不再显示 Fork 标识，疑似原仓库删除之后被Github设为Upstream。
 >
 > 此处保留原项目的代码、实验记录、提交历史及许可证，供查阅。项目及实验成果归原作者。若您是该仓库权利人，需要我配合删库等，请开issue说明情况。
-> 原 B 站视频：[qwen4但是上下文](https://www.bilibili.com/video/BV1SoCCzNER8/)（被设为仅自见）。
->
+> 
+> 原 B 站视频：[qwen4但是上下文](https://www.bilibili.com/video/BV1SoCCzNER8/)（被设为仅自见），简介中提供了原仓库链接。
+
+
 ## 原视频存档
 
 碧诗于 B 站发布的相关视频目前已设为仅自己可见。以下保留原视频封面及观看记录截图，供查阅。
