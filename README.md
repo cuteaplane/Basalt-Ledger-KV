@@ -3,11 +3,28 @@
 > [!NOTE]
 > 本仓库原为B站站长碧诗（[bishikira](https://github.com/bishikira)）的 [Basalt-Ledger-KV](https://github.com/bishikira/Basalt-Ledger-KV) 的 Fork。2026 年 12 月 17 日，原仓库已无法公开访问，本仓库也不再显示 Fork 标识，疑似原仓库删除之后被Github设为Upstream。
 >
-> 此处保留原项目的代码、实验记录、提交历史及许可证，供查阅。项目及实验成果归原作者。
->
+> 此处保留原项目的代码、实验记录、提交历史及许可证，供查阅。项目及实验成果归原作者。若您是该仓库权利人，需要我配合删库等，请开issue说明情况。
 > 原 B 站视频：[qwen4但是上下文](https://www.bilibili.com/video/BV1SoCCzNER8/)（被设为仅自见）。
 >
-> 
+## 原视频存档
+
+碧诗于 B 站发布的相关视频目前已设为仅自己可见。以下保留原视频封面及观看记录截图，供查阅。
+
+- 视频标题：qwen4但是上下文
+- UP 主：碧诗
+- BV 号：`BV1SoCCzNER8`
+- 原视频链接：https://www.bilibili.com/video/BV1SoCCzNER8/
+
+### 原视频封面
+
+![原视频封面](cover.png)
+
+### 历史观看记录
+
+![B站历史观看记录](history.png)
+
+视频及封面的相关权利归原权利人所有。
+
 **让原生窗口 1M 的千问查到 4M 日志里的原文。** 在合成工具日志中，原版 Qwen4-35B-A3B 按标识符查号答对 **64/64** 题，其中 48 条记录在最后 1M 之外。模型权重和原生窗口保持不变。
 
 [复现实验](recall/README.md) · [逐题成绩](recall/results/README.md) · [多轮性能](recall/agent_perf/README.md) · [AI 操作指南](AGENTS.md)
